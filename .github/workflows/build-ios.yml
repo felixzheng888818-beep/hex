@@ -11,6 +11,27 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+      
+      - name: Fetch librime & rime-ice
+        working-directory: ios
+        run: |
+          mkdir -p Frameworks RimeData
+          # 1. 拉取预编译 iOS librime.xcframework
+          git clone --depth 1 https://github.com/imfuxiao/Hamster.git hamster-tmp
+          if [ -d "hamster-tmp/Frameworks/librime.xcframework" ]; then
+            cp -r hamster-tmp/Frameworks/librime.xcframework Frameworks/
+          elif [ -d "hamster-tmp/librime.xcframework" ]; then
+            cp -r hamster-tmp/librime.xcframework Frameworks/
+          else
+            find hamster-tmp -name "librime.xcframework" -maxdepth 4 -exec cp -r {} Frameworks/ \;
+          fi
+          rm -rf hamster-tmp
+
+          # 2. 拉取雾凇拼音词库并裁剪超大词表（防 iOS 键盘扩展超 50MB 内存上限闪退）
+          git clone --depth 1 https://github.com/iDvel/rime-ice.git rime-ice-tmp
+          cp -r rime-ice-tmp/*.yaml rime-ice-tmp/cn_dicts rime-ice-tmp/opencc RimeData/
+          rm -f RimeData/cn_dicts/tencent.dict.yaml
+          rm -rf rime-ice-tmp
 
       - name: Install XcodeGen
         run: brew install xcodegen
