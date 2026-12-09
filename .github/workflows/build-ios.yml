@@ -26,7 +26,10 @@ jobs:
           if [ -n "$FOUND_FW" ] && [ "$FOUND_FW" != "Frameworks/librime.xcframework" ]; then
             mv "$FOUND_FW" Frameworks/librime.xcframework
           fi
-          find Frameworks -name "rime_api.h" -exec dirname {} \; | head -n 1 | xargs -I {} cp -r {}/* Frameworks/Headers/
+          HEADER_DIR=$(find Frameworks -name "rime_api.h" -exec dirname {} \; | head -n 1)
+          if [ -n "$HEADER_DIR" ]; then
+            cp -r "$HEADER_DIR"/. Frameworks/Headers/
+          fi
           # 2. 拉取雾凇拼音词库并裁剪超大词表（防 iOS 键盘扩展超 50MB 内存上限闪退）
           git clone --depth 1 https://github.com/iDvel/rime-ice.git rime-ice-tmp
           cp -r rime-ice-tmp/*.yaml rime-ice-tmp/cn_dicts rime-ice-tmp/opencc RimeData/
