@@ -549,6 +549,7 @@ final class AutocorrectEngine {
         case .greek: ["θα", "δεν", "το"]
         case .serbianLatin: ["ja", "to", "da"]
         case .korean: []
+        case .chineseSimplified: []
         }
     }
 
@@ -575,6 +576,7 @@ final class AutocorrectEngine {
         case .greek: ["και", "αλλά", "που"]
         case .serbianLatin: ["i", "ali", "da"]
         case .korean: []
+        case .chineseSimplified: []
         }
     }
 
@@ -598,6 +600,7 @@ final class AutocorrectEngine {
         case .greek: ["και", "να", "το", "θα", "δεν", "η"]
         case .serbianLatin: ["i", "je", "da", "u", "se", "na"]
         case .korean: []
+        case .chineseSimplified: []
         }
     }
 
