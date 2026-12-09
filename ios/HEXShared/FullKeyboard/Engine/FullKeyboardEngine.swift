@@ -403,7 +403,7 @@ final class FullKeyboardEngine {
     func refreshSuggestions(neuralReady: Bool = false) {
                 if composesChinese {
             let rimeSuggestions = RimeManager.shared.candidates.prefix(8).map {
-                KeyboardSuggestion(displayText: $0.text, replacement: $0.text, kind: .completion)
+                KeyboardSuggestion(displayText: $0.text, replacement: $0.text, kind: .keepLiteral)
             }
             publishSuggestions(Array(rimeSuggestions))
             return
