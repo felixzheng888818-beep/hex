@@ -18,18 +18,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p Frameworks Frameworks/Headers RimeData
-          # 1. 下载预编译 librime.xcframework
-          gh release download --repo imfuxiao/librime-ios -p "*xcframework*.zip" -O librime.zip || gh release download --repo imfuxiao/Hamster -p "*librime*.zip" -O librime.zip || true
-          if [ -s librime.zip ]; then
-            unzip -q librime.zip -d Frameworks/
-            rm -f librime.zip
-          fi
-          FOUND_FW=$(find Frameworks -name "librime.xcframework" -type d | head -n 1)
+          # 1. 从 ghostflyby/librime-xcframework 官方 Release 下载包含全量静态依赖的 iOS xcframework
+          gh release download --repo ghostflyby/librime-xcframework -p "*static*.zip" -O librime.zip || gh release download --repo ghostflyby/librime-xcframework -p "*.zip" -O librime.zip
+          unzip -q librime.zip -d Frameworks/
+          rm -f librime.zip
+          FOUND_FW=$(find Frameworks -name "*.xcframework" -type d | head -n 1)
           if [ -n "$FOUND_FW" ] && [ "$FOUND_FW" != "Frameworks/librime.xcframework" ]; then
             mv "$FOUND_FW" Frameworks/librime.xcframework
           fi
-          find Frameworks -name "rime_api.h" -exec dirname {} \; | head -n 1 | xargs -I {} cp -r {}/* Frameworks/Headers/ || true
-
+          find Frameworks -name "rime_api.h" -exec dirname {} \; | head -n 1 | xargs -I {} cp -r {}/* Frameworks/Headers/
           # 2. 拉取雾凇拼音词库并裁剪超大词表（防 iOS 键盘扩展超 50MB 内存上限闪退）
           git clone --depth 1 https://github.com/iDvel/rime-ice.git rime-ice-tmp
           cp -r rime-ice-tmp/*.yaml rime-ice-tmp/cn_dicts rime-ice-tmp/opencc RimeData/
