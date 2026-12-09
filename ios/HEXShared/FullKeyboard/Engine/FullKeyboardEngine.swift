@@ -197,6 +197,7 @@ final class FullKeyboardEngine {
         didSet {
             guard language != oldValue else { return }
             commitHangulComposition()
+            commitRimeComposition()
             cancelAllTouches()
             retroactiveRepair.resetForLanguage()
             autocorrect.setLanguage(language)
@@ -400,6 +401,13 @@ final class FullKeyboardEngine {
     /// (`neuralBoundaryReady`). The strip keeps what it shows until the search that reads
     /// them is done, rather than borrowing the empty left slot first and flickering.
     func refreshSuggestions(neuralReady: Bool = false) {
+                if composesChinese {
+            let rimeSuggestions = RimeManager.shared.candidates.prefix(8).map {
+                KeyboardSuggestion(displayText: $0.text, replacement: $0.text, kind: .completion)
+            }
+            publishSuggestions(Array(rimeSuggestions))
+            return
+        }
         if batchDepth > 0 {
             needsBatchedSuggestionRefresh = true
             return
@@ -481,6 +489,15 @@ final class FullKeyboardEngine {
     }
 
     func acceptSuggestion(_ suggestion: KeyboardSuggestion) {
+        if composesChinese, RimeManager.shared.isComposing {
+    if let index = suggestions.firstIndex(of: suggestion),
+       let committed = RimeManager.shared.selectCandidate(at: index) {
+        commitRimeComposition(selectedText: committed)
+    } else {
+        commitRimeComposition(selectedText: suggestion.replacement)
+    }
+    return
+}
         // `typeHeldSpace` asks `spacePending`, so the record stays until the pick's own insert
         // replaces it; every delete below counts the token in the host's text (`textBefore`).
         typeHeldSpace(before: suggestion)
@@ -998,6 +1015,7 @@ final class FullKeyboardEngine {
     /// (`offeringRevert`); Adaptive touch keeps the word's taps for that revert.
     func deleteBackward(takesSwipeBack: Bool = true, source: String = "key") {
         if deleteHangulBackward() { return }
+        if deleteRimeBackward() { return }
         if source == "key", undoRetroactiveRepairIfNeeded() { return }
         // The held space is a boundary question that deletes nothing: ask it before forgetting
         // what Hex typed, and keep the record when it answers, as the text has not changed.
@@ -1080,6 +1098,10 @@ final class FullKeyboardEngine {
             shift.didTypeOneShot()
             return
         }
+        if typeRime(character) {
+    shift.didTypeOneShot()
+    return
+}
         // The Dvorak punctuation keys' symbols follow a shift you pressed, or caps lock, not
         // auto-capitalization; the docked iPad's two-symbol keys have always followed both.
         let shifted = layout.metrics.pad?.isDocked == true || shift.isUserShift ? key.shifted : nil
