@@ -55,6 +55,7 @@ nonisolated enum KeyboardLanguage: String, CaseIterable, Sendable {
     case greek = "el"
     case serbianLatin = "sr-Latn"
     case korean = "ko"
+    case chineseSimplified = "zh-Hans"
 
     /// Its own name, as Apple's keyboard list shows it.
     var displayName: String {
@@ -80,6 +81,7 @@ nonisolated enum KeyboardLanguage: String, CaseIterable, Sendable {
         case .greek: "Ελληνικά"
         case .serbianLatin: "Srpski"
         case .korean: "한국어"
+        case .chineseSimplified: "简体中文（雾凇拼音）"
         }
     }
 
@@ -133,13 +135,14 @@ nonisolated enum KeyboardLanguage: String, CaseIterable, Sendable {
         case .greek: "el-GR"
         case .serbianLatin: "sr-Latn-RS"
         case .korean: "ko-KR"
+        case .chineseSimplified: "zh-Hans-CN"
         }
     }
 
     /// Latin letters, so another Latin-script language can be autocorrected on its keys
     /// (bilingual autocorrect). Russian's and Ukrainian's are Cyrillic, Greek's Greek, and
     /// Korean's Hangul.
-    var isLatin: Bool { self != .russian && self != .ukrainian && self != .greek && self != .korean }
+    var isLatin: Bool { self != .russian && self != .ukrainian && self != .greek && self != .korean && self != .chineseSimplified }
 
     /// Apple's Czech and Slovak keyboards type on the same keys ("QWERTZ – Czech/Slovak" and
     /// "QWERTY – Czech/Slovak", the ´ and ˇ keys ending rows 2 and 3; iOS 26.5 and 27.2
