@@ -262,7 +262,7 @@ nonisolated enum KeyboardLanguage: String, CaseIterable, Sendable {
         // QWERTZ it always typed on as the default.
         case .serbianLatin: [.qwertz, .qwerty, .azerty]
         // Apple's one Swedish layout, "QWERTY-Swedish-Finnish" (InputMode_sv, iOS 27.2 runtime).
-        case .norwegian, .swedish, .russian, .ukrainian, .greek, .korean: [.own]
+        case .norwegian, .swedish, .russian, .ukrainian, .greek, .korean, .chineseSimplified: [.own]
         }
     }
 
@@ -295,7 +295,7 @@ nonisolated enum KeyboardLanguage: String, CaseIterable, Sendable {
 
     private var ownLetterRows: [String] {
         switch self {
-        case .english, .italian, .portuguese, .polish, .romanian, .dutch:
+        case .english, .italian, .portuguese, .polish, .romanian, .dutch, .chineseSimplified:
             ["qwertyuiop", "asdfghjkl", "zxcvbnm"]
         // Apple's "AZERTY – French", the first layout Français (France) and (Belgique) list
         // (iOS 27.2 simulator): row 3 is W to N and the apostrophe key, seven keys a letter wide
