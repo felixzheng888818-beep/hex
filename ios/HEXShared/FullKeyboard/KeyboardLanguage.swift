@@ -348,6 +348,7 @@ nonisolated enum KeyboardLanguage: String, CaseIterable, Sendable {
     /// system keyboard.
     var letterHolds: [String: [String]] {
         switch self {
+        case .chineseSimplified: [:]
         case .english:
             [
                 "w": ["w", "ŵ"],
@@ -674,6 +675,7 @@ nonisolated enum KeyboardLanguage: String, CaseIterable, Sendable {
     /// system keyboard's held $, is held there.
     var symbolHolds: [String: [String]] {
         switch self {
+        case .chineseSimplified: [:]
         case .english, .serbianLatin, .korean, .hungarian:
             [:]
         case .norwegian:
@@ -765,6 +767,7 @@ nonisolated enum KeyboardLanguage: String, CaseIterable, Sendable {
     /// `UITextChecker` language codes to try, best first.
     var spellCheckCandidates: [String] {
         switch self {
+        case .chineseSimplified: ["zh-Hans", "zh_CN"]
         case .english: ["en_US", "en"]
         case .norwegian: ["nb", "nb_NO", "no", "no_NO"]
         case .swedish: ["sv", "sv_SE"]
@@ -819,6 +822,7 @@ nonisolated enum KeyboardLanguage: String, CaseIterable, Sendable {
     /// has been chosen yet: then two-letter words are left alone, as before.
     var commonTwoLetterWords: [String] {
         switch self {
+        case .chineseSimplified: ["zh-Hans", "zh_CN"]
         case .english:
             ["to", "of", "in", "it", "is", "be", "as", "at", "so", "we", "he", "by", "or", "on",
              "do", "if", "me", "my", "up", "an", "go", "no", "us", "am"]
@@ -846,6 +850,7 @@ nonisolated enum KeyboardLanguage: String, CaseIterable, Sendable {
     /// "si"/"sí" and "tu"/"tú" are left alone, and English's `suggestOnlyContractions`.
     var accentRestorations: [String: String] {
         switch self {
+        case .chineseSimplified: [:]
         case .italian:
             [
                 "perche": "perché", "poiche": "poiché", "affinche": "affinché",
@@ -871,6 +876,7 @@ nonisolated enum KeyboardLanguage: String, CaseIterable, Sendable {
     /// uses the same straight apostrophe as the English contractions).
     var accentSuggestions: [String: String] {
         switch self {
+        case .chineseSimplified: [:]
         case .italian: ["e": "è", "ce": "c'è"]
         case .english, .norwegian, .swedish, .spanish, .german, .french, .frenchCanadian, .frenchSwiss,
              .portuguese, .polish, .czech, .slovak, .hungarian, .dutch, .romanian, .russian, .ukrainian,
