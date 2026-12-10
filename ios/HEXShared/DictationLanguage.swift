@@ -122,7 +122,7 @@ nonisolated struct LanguageSettings {
         get {
             let stored = defaults?.stringArray(forKey: Key.keyboardLanguages)
                 ?? defaults?.string(forKey: Key.keyboardLayout).map { [$0] }
-                ?? []
+                ?? ["zh-Hans", "en"]
             var seen = Set<KeyboardLanguage>()
             let koreanEnabled = KoreanKeyboardExperiment.isEnabled(in: defaults)
             return stored.compactMap(KeyboardLanguage.init(rawValue:))
