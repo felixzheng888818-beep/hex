@@ -925,18 +925,28 @@ final class FullKeyboardEngine {
                     TypingLogField("step", .int(step)),
                 ])
                 onLanguageSwipe?(step)
-            } else if !touch.committed {
-                typeSpace(at: CGPoint(x: layout.unsplitX(touch.startPoint.x), y: touch.startPoint.y))
-            }
-        case .returnKey:
-            commitHangulComposition()
-            if target.enablesReturnKeyAutomatically == true && !target.hasText {
-                typingLog?.edit("return", [
-                    TypingLogField("returnKeyType", .string(TypingLogTraits.name(target.returnKeyType ?? .default))),
-                    TypingLogField("ignored", .bool(true)),
-                ])
+        } else if !touch.committed {
+            if composesChinese, RimeManager.shared.isComposing {
+                commitRimeComposition()
                 break
             }
+            typeSpace(at: CGPoint(x: layout.unsplitX(touch.startPoint.x), y: touch.startPoint.y))
+        }
+    case .returnKey:
+        commitHangulComposition()
+        if composesChinese, RimeManager.shared.isComposing {
+            let raw = RimeManager.shared.currentPreedit
+            RimeManager.shared.reset()
+            commitRimeComposition(selectedText: raw)
+            break
+        }
+        if target.enablesReturnKeyAutomatically == true && !target.hasText {
+            typingLog?.edit("return", [
+                TypingLogField("returnKeyType", .string(TypingLogTraits.name(target.returnKeyType ?? .default))),
+                TypingLogField("ignored", .bool(true)),
+            ])
+            break
+        }
             let afterSwipe = swipedWord != nil
             swipedWord = nil
             learning?.didFinish(word: AutocorrectEngine.currentToken(in: typingContext), language: autocorrect.language.rawValue)
