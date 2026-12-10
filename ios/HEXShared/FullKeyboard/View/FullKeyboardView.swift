@@ -34,6 +34,9 @@ final class FullKeyboardView: UIView {
     var onReturnKey: (() -> Void)?
 
     let stripView = KeyboardStripView()
+    private let rimeCandidateBar = RimeCandidateBarView()
+    private let rimeCandidateGrid = RimeCandidateGridView()
+    private var isRimeGridExpanded = false
     /// The strip's two-thumb selection: the range, then its actions (Settings › Labs).
     let selectionStrip = TrackpadSelectionStripView()
     /// The keys' touch surface; tests feed it touch samples.
@@ -741,6 +744,44 @@ final class FullKeyboardView: UIView {
         callout.frame = content
         accentCallout.frame = content
         stripView.frame = layout.stripFrame.offsetBy(dx: 0, dy: lift)
+if rimeCandidateBar.superview == nil {
+    rimeCandidateBar.isHidden = true
+    rimeCandidateBar.onSelectCandidate = { [weak self] idx, text in
+        self?.isRimeGridExpanded = false
+        self?.rimeCandidateGrid.isHidden = true
+        self?.rimeCandidateBar.isExpanded = false
+        if let committed = RimeManager.shared.selectCandidate(at: idx) {
+            self?.engine.commitRimeComposition(selectedText: committed)
+        } else {
+            self?.engine.commitRimeComposition(selectedText: text)
+        }
+    }
+    rimeCandidateBar.onToggleExpand = { [weak self] in
+        guard let self else { return }
+        self.isRimeGridExpanded.toggle()
+        self.rimeCandidateBar.isExpanded = self.isRimeGridExpanded
+        self.rimeCandidateGrid.isHidden = !self.isRimeGridExpanded
+        if self.isRimeGridExpanded {
+            self.rimeCandidateGrid.update(candidates: RimeManager.shared.candidates)
+        }
+    }
+    addSubview(rimeCandidateBar)
+
+    rimeCandidateGrid.isHidden = true
+    rimeCandidateGrid.onSelectCandidate = { [weak self] idx, text in
+        self?.isRimeGridExpanded = false
+        self?.rimeCandidateGrid.isHidden = true
+        self?.rimeCandidateBar.isExpanded = false
+        if let committed = RimeManager.shared.selectCandidate(at: idx) {
+            self?.engine.commitRimeComposition(selectedText: committed)
+        } else {
+            self?.engine.commitRimeComposition(selectedText: text)
+        }
+    }
+    addSubview(rimeCandidateGrid)
+}
+rimeCandidateBar.frame = stripView.frame
+rimeCandidateGrid.frame = content
         selectionStrip.frame = stripView.frame
         stripView.slotFrames = layout.stripSlotFrames.map { $0.offsetBy(dx: -layout.stripFrame.minX, dy: -layout.stripFrame.minY) }
         stripView.pillInset = layout.metrics.stripInset
@@ -946,6 +987,18 @@ final class FullKeyboardView: UIView {
             notice: dictationBlockNotice ?? allowPasteNotice ?? vocabularyNotice ?? stoppedNotice ?? translationNotice ?? modelNotice,
             showsClipboardHistory: showsClipboardHistoryInStrip
         )
+let showRimeBar = engine.composesChinese && RimeManager.shared.isComposing && !RimeManager.shared.candidates.isEmpty
+rimeCandidateBar.isHidden = !showRimeBar
+if showRimeBar {
+    rimeCandidateBar.update(candidates: RimeManager.shared.candidates)
+    if isRimeGridExpanded {
+        rimeCandidateGrid.update(candidates: RimeManager.shared.candidates)
+    }
+} else {
+    isRimeGridExpanded = false
+    rimeCandidateBar.isExpanded = false
+    rimeCandidateGrid.isHidden = true
+}
     }
 
     private struct StripEmojiCacheKey: Equatable {
