@@ -30,6 +30,11 @@
     _api = rime_get_api();
     if (!_api) return;
 
+    // 强制锁定雾凇全拼方案，过滤掉符号表和双拼方案，每页返回 20 个候选词供横向滑动与下拉网格展示
+    NSString *customYamlPath = [userDir stringByAppendingPathComponent:@"default.custom.yaml"];
+    NSString *customContent = @"patch:\n  schema_list:\n    - schema: rime_ice\n  menu/page_size: 20\n";
+    [customContent writeToFile:customYamlPath atomically:YES encoding:NSUTF8StringEncoding error:nil];
+
     RIME_STRUCT(RimeTraits, traits);
     traits.shared_data_dir = [sharedDir UTF8String];
     traits.user_data_dir = [userDir UTF8String];
@@ -47,15 +52,7 @@
 
     _sessionId = _api->create_session();
     if (_sessionId) {
-        if (!_api->select_schema(_sessionId, "rime_ice")) {
-            RimeSchemaList list;
-            if (_api->get_schema_list(&list)) {
-                if (list.size > 0 && list.list[0].schema_id) {
-                    _api->select_schema(_sessionId, list.list[0].schema_id);
-                }
-                _api->free_schema_list(&list);
-            }
-        }
+        _api->select_schema(_sessionId, "rime_ice");
     }
     _isInitialized = YES;
 }
