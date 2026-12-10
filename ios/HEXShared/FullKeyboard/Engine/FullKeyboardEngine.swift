@@ -379,6 +379,10 @@ final class FullKeyboardEngine {
     }
 
     func refreshAutoCapitalization() {
+     if language == .chineseSimplified {
+         shift.reset()
+         return
+     }        
         let before = shift
         shift.refreshAutoCapitalization(
             AutoCapitalization.shouldCapitalize(
@@ -401,13 +405,11 @@ final class FullKeyboardEngine {
     /// (`neuralBoundaryReady`). The strip keeps what it shows until the search that reads
     /// them is done, rather than borrowing the empty left slot first and flickering.
     func refreshSuggestions(neuralReady: Bool = false) {
-                if composesChinese {
-            let rimeSuggestions = RimeManager.shared.candidates.prefix(8).map {
-                KeyboardSuggestion(displayText: $0.text, replacement: $0.text, kind: .keepLiteral)
-            }
-            publishSuggestions(Array(rimeSuggestions))
-            return
-        }
+    if composesChinese {
+         publishSuggestions([])
+         onChange?()
+         return
+     }
         if batchDepth > 0 {
             needsBatchedSuggestionRefresh = true
             return
