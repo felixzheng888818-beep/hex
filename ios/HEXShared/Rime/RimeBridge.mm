@@ -35,6 +35,11 @@
     NSString *customContent = @"patch:\n  schema_list:\n    - schema: rime_ice\n  menu/page_size: 20\n";
     [customContent writeToFile:customYamlPath atomically:YES encoding:NSUTF8StringEncoding error:nil];
 
+    // 禁用 rime_ice 默认开启的英文/符号/火星文滤镜，让常规汉字排在最前面
+    NSString *iceCustomPath = [userDir stringByAppendingPathComponent:@"rime_ice.custom.yaml"];
+    NSString *iceCustomContent = @"patch:\n  switches/@0/reset: 0\n  switches/@1/reset: 1\n  switches/@2/reset: 0\n  switches/@3/reset: 0\n";
+    [iceCustomContent writeToFile:iceCustomPath atomically:YES encoding:NSUTF8StringEncoding error:nil];
+
     RIME_STRUCT(RimeTraits, traits);
     traits.shared_data_dir = [sharedDir UTF8String];
     traits.user_data_dir = [userDir UTF8String];
