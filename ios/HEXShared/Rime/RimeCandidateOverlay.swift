@@ -16,7 +16,7 @@ final class RimeCandidateBarView: UIView {
 
     override init(frame: CGRect) {
         super.init(frame: frame)
-        backgroundColor = .secondarySystemBackground
+        backgroundColor = UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 0.16, alpha: 1.0) : UIColor(white: 0.94, alpha: 1.0) }
 
         scrollView.showsHorizontalScrollIndicator = false
         scrollView.alwaysBounceHorizontal = true
@@ -85,7 +85,7 @@ final class RimeCandidateGridView: UIView, UICollectionViewDataSource, UICollect
         layout.sectionInset = UIEdgeInsets(top: 10, left: 10, bottom: 10, right: 10)
         collectionView = UICollectionView(frame: .zero, collectionViewLayout: layout)
         super.init(frame: frame)
-        backgroundColor = .secondarySystemBackground
+        backgroundColor = UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 0.16, alpha: 1.0) : UIColor(white: 0.94, alpha: 1.0) }
         collectionView.backgroundColor = .clear
         collectionView.dataSource = self
         collectionView.delegate = self
