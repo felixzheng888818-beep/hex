@@ -32,8 +32,8 @@ jobs:
           fi
           # 2. 拉取雾凇拼音词库并裁剪超大词表（防 iOS 键盘扩展超 50MB 内存上限闪退）
           git clone --depth 1 https://github.com/iDvel/rime-ice.git rime-ice-tmp
-          cp -r rime-ice-tmp/*.yaml rime-ice-tmp/cn_dicts rime-ice-tmp/opencc RimeData/
-          rm -f RimeData/cn_dicts/tencent.dict.yaml
+          cp -r rime-ice-tmp/*.yaml rime-ice-tmp/cn_dicts rime-ice-tmp/en_dicts rime-ice-tmp/opencc rime-ice-tmp/lua RimeData/
+          rm -f RimeData/cn_dicts/tencent.dict.yaml RimeData/en_dicts/en_ext.dict.yaml
           rm -rf rime-ice-tmp
 
       - name: Install XcodeGen
