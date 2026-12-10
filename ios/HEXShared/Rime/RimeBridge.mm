@@ -41,9 +41,21 @@
     _api->setup(&traits);
     _api->initialize(&traits);
     _api->start_maintenance(false);
+    if (_api->join_maintenance_thread) {
+        _api->join_maintenance_thread();
+    }
+
     _sessionId = _api->create_session();
     if (_sessionId) {
-        _api->select_schema(_sessionId, "rime_ice");
+        if (!_api->select_schema(_sessionId, "rime_ice")) {
+            RimeSchemaList list;
+            if (_api->get_schema_list(&list)) {
+                if (list.size > 0 && list.list[0].schema_id) {
+                    _api->select_schema(_sessionId, list.list[0].schema_id);
+                }
+                _api->free_schema_list(&list);
+            }
+        }
     }
     _isInitialized = YES;
 }
@@ -59,10 +71,11 @@
     if (!_api->get_context(_sessionId, &context)) return nil;
 
     RimeContextState *state = [[RimeContextState alloc] init];
-    if (context.composition.preedit) {
+    if (context.composition.preedit && strlen(context.composition.preedit) > 0) {
         state.preedit = [NSString stringWithUTF8String:context.composition.preedit];
     } else {
-        state.preedit = @"";
+        const char *raw = _api->get_input ? _api->get_input(_sessionId) : NULL;
+        state.preedit = (raw && strlen(raw) > 0) ? [NSString stringWithUTF8String:raw] : @"";
     }
 
     NSMutableArray<RimeCandidateItem *> *list = [NSMutableArray array];
