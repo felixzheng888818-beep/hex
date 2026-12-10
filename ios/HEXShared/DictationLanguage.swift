@@ -42,7 +42,7 @@ nonisolated struct LanguageSettings {
 
     /// A BCP 47 identifier such as `nb-NO`, or nil for Automatic.
     var dictationLanguage: String? {
-        get { defaults?.string(forKey: Key.dictation) }
+        get { defaults?.string(forKey: Key.dictation) ?? "zh-CN" }
         nonmutating set { defaults?.set(newValue, forKey: Key.dictation) }
     }
 
