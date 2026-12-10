@@ -764,7 +764,7 @@ nonisolated struct KeyboardLayout: Equatable, Sendable {
 
     /// The Hex key sits at the strip's leading (left) end, so what grows from it or points at
     /// it (the recording bar's ✕ and ✓, its menu, the Full Access hint's Open Hex) mirrors.
-    var hexOnLeading: Bool { hexPlacement == .stripLeading }
+    var hexOnLeading: Bool { true }
 
     static func height(
         for orientation: KeyboardOrientation,
